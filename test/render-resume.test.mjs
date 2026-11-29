@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { analyze, findChrome, findMissing, lowestTextPerPage, pageCount, parseArgs } from '../scripts/render-resume.mjs';
+import { analyze, findChrome, findMissing, lowestTextPerPage, pageCount, parseArgs, pdfFileName } from '../scripts/render-resume.mjs';
 import { parseResume } from '../scripts/resume-md.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/resume.md', import.meta.url));
@@ -58,6 +58,14 @@ test('arguments', () => {
   assert.equal(parseArgs(['r.md', '--bogus']), null);
 });
 
+test('the default PDF is named for the candidate', () => {
+  assert.equal(pdfFileName('Jane Doe'), 'Jane-Doe-Resume.pdf');
+  assert.equal(pdfFileName('  Mary-Kate  van der Berg '), 'Mary-Kate-van-der-Berg-Resume.pdf');
+  assert.equal(pdfFileName('Zoë O\u2019Brien'), 'Zoe-OBrien-Resume.pdf');
+  assert.equal(pdfFileName("D'Angelo Núñez Jr."), 'DAngelo-Nunez-Jr-Resume.pdf');
+  assert.equal(pdfFileName(''), 'Resume.pdf');
+});
+
 test('a CHROME_PATH that does not exist is a setup error', () => {
   assert.throws(() => findChrome({ CHROME_PATH: '/nowhere/chrome', PATH: '' }), /doesn't exist/);
 });
@@ -83,6 +91,21 @@ test('renders the fixture to a one-page PDF whose text layer has every line', { 
     assert.deepEqual(report.report.textLayer.missing, []);
     assert.ok(existsSync(join(dir, 'p1.png')));
     assert.match(readFileSync(join(dir, 'resume.txt'), 'utf8'), /Client: Client A — Senior Front-End Engineer \| Developer tools/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('without --out, the PDF lands beside the source, named for the candidate', { skip: !hasChrome && 'needs Chrome' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'render-test-'));
+  try {
+    const source = join(dir, 'resume.md');
+    copyFileSync(fixture, source);
+    const result = spawnSync(process.execPath, [script, source, '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.equal(JSON.parse(result.stdout).out, join(dir, 'Jane-Doe-Resume.pdf'));
+    assert.ok(existsSync(join(dir, 'Jane-Doe-Resume.pdf')));
+    assert.ok(!existsSync(join(dir, 'resume.pdf')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

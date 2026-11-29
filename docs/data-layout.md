@@ -13,7 +13,7 @@ The plugin keeps nothing personal. Everything it reads and writes lives in one p
 │       ├── thesis.md      the full Job Thesis, and a cover letter's plan when one was drafted
 │       ├── terms.txt      the JD's must-have terms in its spelling, for the keyword check
 │       ├── resume.md      the Generated Resume's source (docs/resume-format.md)
-│       ├── resume.pdf     the rendered resume
+│       ├── <Name>-Resume.pdf  the rendered resume, named from its `# Name` heading (Jane-Doe-Resume.pdf) so it's ready to send; older Applications may have resume.pdf
 │       ├── resume.txt     the PDF's extracted text: what a parser reads
 │       ├── review.md      what the reviewers found and what changed
 │       ├── gaps.md        Gap Note questions and answers

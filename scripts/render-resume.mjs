@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Renders a Generated Resume's Markdown source to PDF with local Chrome, then checks the PDF a reader and a parser get:
 // the page count, where each page starts and ends, how full the last page is, and that every line is in the text layer.
-// Usage: node scripts/render-resume.mjs <resume.md> [--out <resume.pdf>] [--text <resume.txt>] [--png <page1.png>]
+// Usage: node scripts/render-resume.mjs <resume.md> [--out <file.pdf>] [--text <resume.txt>] [--png <page1.png>]
 //        [--max-pages 2] [--json]
-// --out defaults to resume.pdf beside the source. --text saves the extracted text, --png an image of page 1.
+// --out defaults to a PDF beside the source named for the candidate, ready to send: `# Jane Doe` becomes Jane-Doe-Resume.pdf.
+// --text saves the extracted text, --png an image of page 1.
 // Exit codes: 0 rendered and checked, 1 the source or the rendered PDF has a problem, 2 not set up or bad usage.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,6 +25,17 @@ const CHROME_APPS = [
 const CHROME_COMMANDS = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'];
 
 export class SetupError extends Error {}
+
+// The default PDF name: the resume's `# Name` heading as ASCII words joined by hyphens, then "-Resume.pdf".
+export function pdfFileName(name) {
+  const words = name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['\u2019]/g, '')
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean);
+  return [...words, 'Resume'].join('-') + '.pdf';
+}
 
 function onPath(command, env = process.env) {
   for (const dir of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
@@ -192,7 +204,7 @@ export function parseArgs(argv) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts) {
-    console.error('Usage: node scripts/render-resume.mjs <resume.md> [--out <resume.pdf>] [--text <resume.txt>] [--png <page1.png>] [--max-pages 2] [--json]');
+    console.error('Usage: node scripts/render-resume.mjs <resume.md> [--out <file.pdf>] [--text <resume.txt>] [--png <page1.png>] [--max-pages 2] [--json]');
     process.exit(2);
   }
   const source = resolve(opts.source);
@@ -200,7 +212,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`No resume source at ${source}.`);
     process.exit(2);
   }
-  const out = resolve(opts.out ?? join(dirname(source), 'resume.pdf'));
   let resume;
   try {
     resume = parseResume(readFileSync(source, 'utf8'));
@@ -209,6 +220,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`error: ${source} doesn't follow the resume format (docs/resume-format.md): ${err.message}`);
     process.exit(1);
   }
+  const out = resolve(opts.out ?? join(dirname(source), pdfFileName(resume.name)));
   const work = mkdtempSync(join(tmpdir(), 'render-resume-'));
   try {
     printPdf(toHtml(resume), out, { chrome: findChrome(), work });
