@@ -6,7 +6,10 @@
 @page { size: letter; margin: 0.65in; }
 * { box-sizing: border-box; }
 body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #111; margin: 0; }
-a { color: #111; text-decoration: none; }
+/* Links: a dark, muted blue with a hairline underline in a lighter tint, so a reader can tell what's clickable
+   without color as the only cue; it prints nearly black. The link text is the address itself. */
+a { color: #1f4e79; text-decoration: underline; text-decoration-color: rgba(31, 78, 121, 0.45);
+    text-decoration-thickness: 0.5pt; text-underline-offset: 1.5pt; }
 strong { font-weight: bold; }
 p { margin: 2px 0 6px 0; }
 ul { margin: 2px 0 6px 0; padding-left: 16px; }
