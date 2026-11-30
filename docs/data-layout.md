@@ -13,7 +13,7 @@ The plugin keeps nothing personal. Everything it reads and writes lives in one p
 │       ├── thesis.md      the full Job Thesis, and a cover letter's plan when one was drafted
 │       ├── terms.txt      the JD's must-have terms in its spelling, for the keyword check
 │       ├── resume.md      the Generated Resume's source (docs/resume-format.md)
-│       ├── <Name>-Resume.pdf  the rendered resume, named from its `# Name` heading (Jane-Doe-Resume.pdf) so it's ready to send; older Applications may have resume.pdf
+│       ├── <Name>-Resume.pdf       the rendered resume, named from its `# Name` heading so it's ready to send
 │       ├── resume.txt     the PDF's extracted text: what a parser reads
 │       ├── review.md      what the reviewers found and what changed
 │       ├── gaps.md        Gap Note questions and answers
@@ -31,6 +31,8 @@ The plugin keeps nothing personal. Everything it reads and writes lives in one p
 ├── evals/                 evaluation runs, kept apart from real Applications
 └── scan-terms.txt         personal terms the pre-push scan blocks, one per line
 ```
+
+`<Name>-Resume.pdf` comes from the resume's own name line: `# Jane Doe` renders as `Jane-Doe-Resume.pdf`. Older Applications may hold `resume.pdf`, the old default; the next render of that resume removes it.
 
 ## `super-resume.md`
 

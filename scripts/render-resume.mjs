@@ -4,12 +4,13 @@
 // Usage: node scripts/render-resume.mjs <resume.md> [--out <file.pdf>] [--text <resume.txt>] [--png <page1.png>]
 //        [--max-pages 2] [--json]
 // --out defaults to a PDF beside the source named for the candidate, ready to send: `# Jane Doe` becomes Jane-Doe-Resume.pdf.
+// With that default, an old resume.pdf beside it is removed, and any other *-Resume.pdf there is reported.
 // --text saves the extracted text, --png an image of page 1.
 // Exit codes: 0 rendered and checked, 1 the source or the rendered PDF has a problem, 2 not set up or bad usage.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ResumeFormatError, parseResume, plain, templateVersion, toHtml } from './resume-md.mjs';
 
@@ -26,15 +27,32 @@ const CHROME_COMMANDS = ['google-chrome', 'google-chrome-stable', 'chromium', 'c
 
 export class SetupError extends Error {}
 
-// The default PDF name: the resume's `# Name` heading as ASCII words joined by hyphens, then "-Resume.pdf".
+// Latin letters that Unicode doesn't break into a base letter and an accent, spelled the way an ASCII filename would.
+const PLAIN_LATIN = { ß: 'ss', ẞ: 'SS', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', đ: 'd', Đ: 'D', ð: 'd', Ð: 'D', þ: 'th', Þ: 'Th', ı: 'i' };
+
+// The default PDF name: the resume's `# Name` heading as words joined by hyphens, then "-Resume.pdf". Latin letters are
+// spelled in ASCII (é becomes e, ß becomes ss); letters from other scripts are kept as written, with their marks.
 export function pdfFileName(name) {
   const words = name
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
     .replace(/['\u2019]/g, '')
-    .split(/[^A-Za-z0-9]+/)
+    .replace(/[ßẞøØłŁæÆœŒđĐðÐþÞı]/g, (c) => PLAIN_LATIN[c])
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
   return [...words, 'Resume'].join('-') + '.pdf';
+}
+
+// PDFs an earlier render left beside the source. `legacy` is resume.pdf, the old default name, which the caller removes;
+// `stale` is another *-Resume.pdf, from before the name heading changed, which it only warns about. A name that differs
+// from the new PDF's only in case is the same file on a case-insensitive disk, so it is never listed.
+export function oldPdfs(entries, outName) {
+  const current = outName.toLowerCase();
+  const others = entries.filter((e) => e.toLowerCase() !== current);
+  return {
+    legacy: others.filter((e) => e.toLowerCase() === 'resume.pdf'),
+    stale: others.filter((e) => /-Resume\.pdf$/.test(e)),
+  };
 }
 
 function onPath(command, env = process.env) {
@@ -221,9 +239,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   const out = resolve(opts.out ?? join(dirname(source), pdfFileName(resume.name)));
+  const old = opts.out ? { legacy: [], stale: [] } : oldPdfs(readdirSync(dirname(out)), basename(out));
   const work = mkdtempSync(join(tmpdir(), 'render-resume-'));
   try {
     printPdf(toHtml(resume), out, { chrome: findChrome(), work });
+    for (const name of old.legacy) rmSync(join(dirname(out), name), { force: true });
     const pdf = readFileSync(out);
     const extracted = extractText(out, work);
     const version = templateVersion();
@@ -238,6 +258,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (pages > opts.maxPages) result.problems.push(`${pages} pages; the limit is ${opts.maxPages}. Cut the weakest material until it fits (never the type size or margins).`);
       if (opts.text) result.warnings.push('--text needs Ghostscript; no text file was written.');
     }
+    for (const name of old.legacy) result.warnings.push(`Removed ${name}, the PDF an earlier render wrote under the old default name, so only the current resume is left.`);
+    for (const name of old.stale) result.warnings.push(`${name} is from an earlier render under a different name; delete it so it isn't sent by mistake.`);
     if (opts.png) pageImage(out, resolve(opts.png));
     console.log(opts.json ? JSON.stringify({ out, template: version, ...result }, null, 2) : formatReport(result, out, version));
     process.exit(result.problems.length ? 1 : 0);

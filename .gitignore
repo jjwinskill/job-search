@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 *.log
+# Rendered resumes and letters carry a person's name and history; never commit them here.
+*.pdf
