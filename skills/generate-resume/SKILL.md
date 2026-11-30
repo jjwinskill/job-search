@@ -71,4 +71,4 @@ Every writing step follows [writing-rules.md](writing-rules.md). The subagent pr
 ## Data
 
 - **Reads:** `super-resume.md`, `lessons.md`, `do-not-use.md`, `criteria.md`, `applications/`
-- **Writes:** `applications/<folder>/` (`application.md`, `jd.md`, `research.md`, `thesis.md`, `terms.txt`, `resume.md`, `resume.pdf`, `resume.txt`, `review.md`, `gaps.md`) and `applications.csv`
+- **Writes:** `applications/<folder>/` (`application.md`, `jd.md`, `research.md`, `thesis.md`, `terms.txt`, `resume.md`, `<Name>-Resume.pdf` (named from the resume's `# Name` heading), `resume.txt`, `review.md`, `gaps.md`) and `applications.csv`

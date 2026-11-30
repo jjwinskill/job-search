@@ -36,4 +36,4 @@ Apply the candidate's **Edits** to one Generated Resume, re-render it, and keep 
 ## Data
 
 - **Reads:** `applications/<folder>/` (`resume.md`, `jd.md`, `thesis.md`), `super-resume.md`, `lessons.md`
-- **Writes:** `applications/<folder>/` (`resume.md`, `resume.pdf`, `resume.txt`, `application.md`) and `lessons.md`
+- **Writes:** `applications/<folder>/` (`resume.md`, `<Name>-Resume.pdf`, `resume.txt`, `application.md`) and `lessons.md`

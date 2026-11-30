@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { analyze, findChrome, findMissing, lowestTextPerPage, pageCount, parseArgs } from '../scripts/render-resume.mjs';
+import { analyze, findChrome, findMissing, lowestTextPerPage, pageCount, oldPdfs, parseArgs, pdfFileName } from '../scripts/render-resume.mjs';
 import { parseResume } from '../scripts/resume-md.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/resume.md', import.meta.url));
@@ -58,6 +58,29 @@ test('arguments', () => {
   assert.equal(parseArgs(['r.md', '--bogus']), null);
 });
 
+// Placeholder names only (the repo keeps no real names): Jane Doe variants, and the Chinese and Russian equivalents.
+test('the default PDF is named for the candidate', () => {
+  assert.equal(pdfFileName('Jane Doe'), 'Jane-Doe-Resume.pdf');
+  assert.equal(pdfFileName('  Jane-Marie  van Doe '), 'Jane-Marie-van-Doe-Resume.pdf');
+  assert.equal(pdfFileName('Jane O\u2019Doe'), 'Jane-ODoe-Resume.pdf');
+  assert.equal(pdfFileName("Jane D'Oe Jr."), 'Jane-DOe-Jr-Resume.pdf');
+  assert.equal(pdfFileName('Jäne Döé'), 'Jane-Doe-Resume.pdf');
+  assert.equal(pdfFileName('Jane Døe-Weiß'), 'Jane-Doe-Weiss-Resume.pdf');
+  assert.equal(pdfFileName('Jane Dœ'), 'Jane-Doe-Resume.pdf');
+  assert.equal(pdfFileName('张三'), '张三-Resume.pdf');
+  assert.equal(pdfFileName('Иван Иванов'), 'Иван-Иванов-Resume.pdf');
+  assert.equal(pdfFileName('नाम उदाहरण'), 'नाम-उदाहरण-Resume.pdf');
+  assert.equal(pdfFileName('!!!'), 'Resume.pdf');
+  assert.equal(pdfFileName(''), 'Resume.pdf');
+});
+
+test('an old resume.pdf is removed, another earlier *-Resume.pdf only reported', () => {
+  const entries = ['resume.md', 'resume.pdf', 'Jane-Doe-Resume.pdf', 'Jane-Roe-Resume.pdf', 'notes.pdf'];
+  assert.deepEqual(oldPdfs(entries, 'Jane-Doe-Resume.pdf'), { legacy: ['resume.pdf'], stale: ['Jane-Roe-Resume.pdf'] });
+  // Resume.pdf and resume.pdf are one file on a case-insensitive disk: never remove the PDF just written.
+  assert.deepEqual(oldPdfs(['resume.pdf'], 'Resume.pdf'), { legacy: [], stale: [] });
+});
+
 test('a CHROME_PATH that does not exist is a setup error', () => {
   assert.throws(() => findChrome({ CHROME_PATH: '/nowhere/chrome', PATH: '' }), /doesn't exist/);
 });
@@ -83,6 +106,27 @@ test('renders the fixture to a one-page PDF whose text layer has every line', { 
     assert.deepEqual(report.report.textLayer.missing, []);
     assert.ok(existsSync(join(dir, 'p1.png')));
     assert.match(readFileSync(join(dir, 'resume.txt'), 'utf8'), /Client: Client A — Senior Front-End Engineer \| Developer tools/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('without --out, the PDF lands beside the source, named for the candidate', { skip: !hasChrome && 'needs Chrome' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'render-test-'));
+  try {
+    const source = join(dir, 'resume.md');
+    copyFileSync(fixture, source);
+    writeFileSync(join(dir, 'resume.pdf'), 'an old render');
+    writeFileSync(join(dir, 'Jane-Roe-Resume.pdf'), 'a render under an earlier name');
+    const result = spawnSync(process.execPath, [script, source, '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.out, join(dir, 'Jane-Doe-Resume.pdf'));
+    assert.ok(existsSync(join(dir, 'Jane-Doe-Resume.pdf')));
+    assert.ok(!existsSync(join(dir, 'resume.pdf')));
+    assert.ok(existsSync(join(dir, 'Jane-Roe-Resume.pdf')));
+    assert.ok(report.warnings.some((w) => w.startsWith('Removed resume.pdf')));
+    assert.ok(report.warnings.some((w) => w.startsWith('Jane-Roe-Resume.pdf is from an earlier render')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
