@@ -25,7 +25,7 @@ Every writing step follows [writing-rules.md](writing-rules.md). The subagent pr
    - If `criteria.md` sets a pay floor and the posted range tops out below it, say so in one line and carry on.
    - *Done when* `<app>/jd.md` holds the posting as found, with its source.
 
-3. **Company Research.** If another Application at the same company has a `research.md` under 30 days old, copy it in and have the research agent add only this role's team JDs. Otherwise send the Company Research brief.
+3. **Company Research.** If another Application at the same company has a `research.md` under 30 days old, copy it in and have the research agent add this role's team JDs, the role's terms, and any section of the brief the copy lacks. Otherwise send the Company Research brief.
    - `research.md` stays in the Application folder: `/job-search:draft-cover-letter` and later runs at the same company reuse it.
    - *Done when* `<app>/research.md` exists and its claims carry links.
 
@@ -64,9 +64,13 @@ Every writing step follows [writing-rules.md](writing-rules.md). The subagent pr
 
 10. **Hand back**, in this order:
     - the PDF path
+    - **Company Summary**: short bullets, one fact each, so the user can ask about any of them: when it was founded, its size, where it's based, the kind of organization (enterprise, startup and its stage, nonprofit, agency), its founders and executive team where they matter (a startup's more than a large company's), what it makes and the problems it solves, its mission or ethos, and what employees say about working there.
+    - **Job Summary**, in short bullets: the title; pay and benefits as posted; where the work happens (in the office at its address, hybrid, remote, or unknown); the team; hours expected beyond 40 a week; anything else worth weighing, such as the level or pay against `criteria.md`; and **how to stand out**: one or two things the candidate could do before an interview that would impress the interviewer, most often meeting the product's users first-hand. At a trading-card game publisher, visit a game store and ask its owner how the products work in practice and what they'd improve; at a flight-navigation software company, find pilots who use it and ask what works and what doesn't.
     - the thesis in three lines
     - what the reviewers changed, and what they flagged that was left
     - the Gap Note questions, numbered, marked skippable. Answers go in `gaps.md`; one that adds a fact to the Super Resume is offered as an Update (`/job-search:update-super-resume`).
+
+    Both summaries draw only on the JD and `research.md`: a fact neither holds reads "not found".
 
 ## Data
 

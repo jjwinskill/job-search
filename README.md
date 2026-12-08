@@ -19,7 +19,7 @@ The plugin holds no personal data. It reads and writes a private data folder tha
 `/job-search:generate-resume` takes one job description and asks no questions until the PDF exists.
 
 1. **Intake.** It saves the JD as found and creates an Application folder for it.
-2. **Company Research.** A subagent reads the company's mission, recent news and its other JDs for the same team.
+2. **Company Research.** A subagent gathers the company's basics, mission, recent news, what employees say about it, the role's terms and its other JDs for the same team. The run's report opens with a Company Summary and a Job Summary drawn from it, including a way to stand out before the interview.
 3. **Job Thesis.** It names the problems this hire would own and maps every requirement to the strongest evidence in your Super Resume, or marks it as a gap. The thesis decides what to feature, never what is true.
 4. **Draft.** Each bullet is written from the thesis's plan, not copied from the Super Resume. Scripts check the draft's facts, dates and length.
 5. **Review.** Two fresh subagents, a hiring manager and an evidence checker, read the draft with no memory of the run. Their findings guide revision but never block the PDF.

@@ -21,7 +21,7 @@ The resume produced for one JD from the Super Resume. It may choose, reorder and
 _Avoid_: tailored resume, per-job resume, job resume
 
 **Company Research**:
-What an agent learns about the employer before the Job Thesis: mission, values, leadership principles, history, recent news, and the company's other JDs.
+What an agent learns about the employer before the Job Thesis: its basics (founding, size, offices, leadership), mission, values, history, recent news, what employees say, the role's terms, where its users can be met, and the company's other JDs.
 _Avoid_: flavor
 
 **Job Thesis**:
