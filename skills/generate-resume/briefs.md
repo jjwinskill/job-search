@@ -8,15 +8,18 @@ Model: sonnet. Agent type: one with web search and web fetch.
 
 > Research <company> for a candidate applying to the role in <jd.md>. Read the JD first. Gather, with a link for every item:
 >
-> 1. **The company's own words:** mission, values or leadership principles, history, and engineering blog posts or talks that show how the team works.
-> 2. **The last twelve months of news:** launches, funding, acquisitions, layoffs, leadership changes.
-> 3. **Other JDs from the same company, above all the same team or org.** They flesh out a thin JD: the team's problems, stack, stage and seniority bar. Fetch a posting with `node <plugin>/scripts/fetch-jd.mjs <url>` (it prints the posting); use web search to find them.
-> 4. **The product this team builds:** who uses it, its main surfaces, its scale, and what goes wrong when it's built badly.
-> 5. **Guidance for candidates on using AI** in applications or interviews, if the company publishes any: what it allows and asks for.
+> 1. **The company at a glance:** the year it was founded, its headcount, its headquarters and other offices, the kind of organization it is (public company, startup with its funding stage, private company, nonprofit, agency, government), and who founded and runs it. Founders and the executive team matter most at a startup; at a large company the CEO is enough.
+> 2. **The company's own words:** mission, values or leadership principles, history, and engineering blog posts or talks that show how the team works.
+> 3. **The last twelve months of news:** launches, funding, acquisitions, layoffs, leadership changes.
+> 4. **Other JDs from the same company, above all the same team or org.** They flesh out a thin JD: the team's problems, stack, stage and seniority bar. Fetch a posting with `node <plugin>/scripts/fetch-jd.mjs <url>` (it prints the posting); use web search to find them.
+> 5. **The product this team builds:** who uses it, its main surfaces, its scale, and what goes wrong when it's built badly. Then where a candidate could meet those users or use the product first-hand before an interview: a store, a club, a forum or community, a free tier or trial.
+> 6. **The role's terms:** pay and benefits as posted, where the work happens (an office address, hybrid days, remote), the team, hours or on-call beyond a 40-hour week, and the interview process if the company publishes it.
+> 7. **What employees say:** ratings and the praise and complaints that recur on employee review sites, each with its site and date. Review sites often block fetches, so a search result's snippet and link count as the source here. A company that renamed itself or merged keeps reviews under its former names too: search those pages as well, and say which page each figure comes from.
+> 8. **Guidance for candidates on using AI** in applications or interviews, if the company publishes any: what it allows and asks for.
 >
-> Fetch at most ten pages in all; search results don't count. Choose the pages that answer the most items, and let a thin section stay thin.
+> Fetch at most twelve pages in all; search results don't count. Choose the pages that answer the most items, and let a thin section stay thin.
 >
-> Write `<research.md>` with one section per item, then `## What this means for the hire`: three to five lines on the problems this hire would own. Keep it under about 1,200 words. State facts plainly, mark inference as inference, and write "nothing found" for an empty section rather than padding it. *Done when* every claim has a link or is marked as inference. Reply with one line saying what you found.
+> Write `<research.md>` with one section per item, then `## What this means for the hire`: three to five lines on the problems this hire would own. Keep it under about 1,600 words. State facts plainly, mark inference as inference, and write "nothing found" for an empty section rather than padding it. *Done when* every claim has a link or is marked as inference. Reply with one line saying what you found.
 
 ## Hiring manager
 
