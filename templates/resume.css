@@ -32,7 +32,9 @@ h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.8px; border
 .sub-head .label { color: #444; }
 .sub-role { color: #333; }
 .other { margin: 6px 0 2px 0; color: #333; }
-.line { margin: 1.5px 0; }
+/* Stacked one-line rows (skills, education): a whole-pixel line height plus whole-pixel margins, so print
+   layout can't snap alternate rows a pixel apart (18.9px + 1.5px rendered as 21, 20, 21, 20). */
+.line { margin: 2px 0; line-height: 19px; }
 [data-section="education"] .line { margin: 4px 0; }
 
 /* The lead bullet and the rest are separate lists so a page can break between them; close the seam. */
